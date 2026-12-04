@@ -5,12 +5,15 @@ import { fetchHomeStats } from '../lib/stats.js'
 
 // Log Waste used to be the second tile. It's barely used right now, so it
 // lives under More → Waste log, and Categories took its place (2026-11-13).
+// Shopping list took Suppliers' tile (owner's call, 2026-12-04; it was a big
+// card above the stats for a day). Suppliers is under More. Its badge is the
+// number of items still to buy.
 const ACTIONS = [
   { ico: '📋', name: 'Count Stock', desc: 'Log current quantities', to: '/count' },
   { ico: '🗂️', name: 'Categories', desc: 'Stock by type', to: '/categories' },
   { ico: '🍳', name: 'Recipes', desc: 'Prep & cost', to: '/recipes' },
   { ico: '🧾', name: 'Purchases', desc: 'Restock log', to: '/purchases' },
-  { ico: '🚚', name: 'Suppliers', desc: 'Vendors & prices', to: '/suppliers' },
+  { ico: '🛒', name: 'Shopping list', desc: 'What to buy', to: '/shopping', badgeKey: 'shoppingToBuy' },
   { ico: '✅', name: 'Approvals', desc: 'Awaiting sign-off', to: '/approvals', badgeKey: 'pending' },
 ]
 
@@ -44,30 +47,6 @@ export default function Home() {
     <>
       <h2 className="title">Good morning, {firstName}</h2>
       <div className="muted">Here's what needs attention today.</div>
-
-      {/* The shopping list, first thing on the screen: the paper list on the
-          fridge was winning because it was the easiest thing to reach. Hidden
-          until migration 15, except for the owner, who gets told why. */}
-      {stats?.shopping && (!stats.shopping.missing || currentUser?.role === 'admin') ? (
-        <button className="shop-card" onClick={() => navigate('/shopping')}>
-          <span className="shop-card-ico" aria-hidden="true">🛒</span>
-          <span className="shop-card-text">
-            <span className="shop-card-title">Shopping list</span>
-            <span className="shop-card-sub">
-              {stats.shopping.missing
-                ? 'Needs one database step (migration 15)'
-                : [
-                    stats.shopping.toBuy ? `${stats.shopping.toBuy} to buy` : 'Nothing on the list',
-                    stats.shopping.bought ? `${stats.shopping.bought} bought` : null,
-                    stats.shopping.suggested ? `${stats.shopping.suggested} suggested` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-            </span>
-          </span>
-          <span className="shop-card-chev" aria-hidden="true">›</span>
-        </button>
-      ) : null}
 
       <div className="stats">
         {cards.map((s) => (

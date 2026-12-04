@@ -630,19 +630,6 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 
 /* ---- shopping list ---- */
-/* Home card: the biggest thing on the screen, on purpose. */
-.shop-card{
-  display:flex;align-items:center;gap:13px;width:100%;margin:14px 0 4px;padding:15px 16px;
-  background:var(--terra);color:#fff;border:none;border-radius:16px;box-shadow:var(--shadow);
-  font:inherit;text-align:left;cursor:pointer;
-}
-.shop-card:active{background:var(--terra-soft)}
-.shop-card-ico{font-size:30px;flex:none}
-.shop-card-text{display:flex;flex-direction:column;flex:1;min-width:0}
-.shop-card-title{font-size:17px;font-weight:800}
-.shop-card-sub{font-size:12.5px;opacity:.92;margin-top:2px}
-.shop-card-chev{font-size:24px;opacity:.85;flex:none}
-
 .shop-add{margin-top:14px}
 .shop-add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .shop-add-row input{

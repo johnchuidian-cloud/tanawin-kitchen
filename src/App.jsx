@@ -7,6 +7,8 @@ import Login from './screens/Login.jsx'
 import Home from './screens/Home.jsx'
 import Inventory from './screens/Inventory.jsx'
 import Categories from './screens/Categories.jsx'
+import Shopping from './screens/Shopping.jsx'
+import ShoppingArchive from './screens/ShoppingArchive.jsx'
 import CountStock from './screens/CountStock.jsx'
 import StockHistory from './screens/StockHistory.jsx'
 import WasteLog from './screens/WasteLog.jsx'
@@ -50,6 +52,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/shopping" element={<Shopping />} />
+          <Route path="/shopping/archive" element={<ShoppingArchive />} />
+          <Route path="/shopping/archive/:id" element={<ShoppingArchive />} />
           <Route path="/count" element={<CountStock />} />
           <Route path="/history" element={<StockHistory />} />
           <Route path="/recipes" element={<Recipes />} />

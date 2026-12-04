@@ -4,7 +4,9 @@ const TABS = [
   { to: '/', label: 'Home', icon: '🏠', end: true },
   { to: '/inventory', label: 'Inventory', icon: '📦' },
   { to: '/recipes', label: 'Recipes', icon: '🍳' },
-  { to: '/purchases', label: 'Purchases', icon: '🧾' },
+  // Shopping took Purchases' slot (2026-12-04); Purchases is under More and
+  // still a tile on Home. `end` keeps the tab from lighting up on Past lists.
+  { to: '/shopping', label: 'Shopping', icon: '🛒', end: true },
   { to: '/more', label: 'More', icon: '☰' },
 ]
 

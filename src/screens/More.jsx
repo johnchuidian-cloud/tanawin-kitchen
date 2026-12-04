@@ -6,6 +6,7 @@ const LINKS = [
   { to: '/suppliers', icon: '🚚', name: 'Suppliers', desc: 'Vendors & contact info' },
   { to: '/activity', icon: '📜', name: 'Activity log', desc: 'Who changed what, when' },
   { to: '/purchases', icon: '🧾', name: 'Purchases', desc: 'Restock & Finance pull' },
+  { to: '/shopping/archive', icon: '🗄️', name: 'Past shopping lists', desc: 'Every finished list, by date' },
   { to: '/waste', icon: '🗑️', name: 'Waste log', desc: 'Spoilage & losses' },
   { to: '/approvals', icon: '✅', name: 'Approvals', desc: 'Awaiting sign-off' },
   { to: '/staff', icon: '👥', name: 'Manage staff', desc: 'Names, PINs & recovery code', adminOnly: true },

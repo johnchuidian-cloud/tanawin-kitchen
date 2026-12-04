@@ -45,6 +45,30 @@ export default function Home() {
       <h2 className="title">Good morning, {firstName}</h2>
       <div className="muted">Here's what needs attention today.</div>
 
+      {/* The shopping list, first thing on the screen: the paper list on the
+          fridge was winning because it was the easiest thing to reach. Hidden
+          until migration 15, except for the owner, who gets told why. */}
+      {stats?.shopping && (!stats.shopping.missing || currentUser?.role === 'admin') ? (
+        <button className="shop-card" onClick={() => navigate('/shopping')}>
+          <span className="shop-card-ico" aria-hidden="true">🛒</span>
+          <span className="shop-card-text">
+            <span className="shop-card-title">Shopping list</span>
+            <span className="shop-card-sub">
+              {stats.shopping.missing
+                ? 'Needs one database step (migration 15)'
+                : [
+                    stats.shopping.toBuy ? `${stats.shopping.toBuy} to buy` : 'Nothing on the list',
+                    stats.shopping.bought ? `${stats.shopping.bought} bought` : null,
+                    stats.shopping.suggested ? `${stats.shopping.suggested} suggested` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+            </span>
+          </span>
+          <span className="shop-card-chev" aria-hidden="true">›</span>
+        </button>
+      ) : null}
+
       <div className="stats">
         {cards.map((s) => (
           <button key={s.key} className={`stat ${s.key}`} onClick={() => navigate(s.to)}>

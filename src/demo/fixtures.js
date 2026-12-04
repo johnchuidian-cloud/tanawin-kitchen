@@ -133,6 +133,23 @@ export const fixtures = {
   stock_movements: [...chickenSeries(), ...openingCounts()],
 
   kitchen_settings: [{ key: 'staff_direct_restock', value: false }],
+
+  // One open shopping list (two stock items, one typed by hand, one already
+  // ticked) and one finished list in the archive.
+  shopping_lists: [
+    { id: 'shop-open', status: 'open', created_at: daysAgo(1), created_by: 'usr-ben', finished_at: null, finished_by: null },
+    { id: 'shop-old', status: 'done', created_at: daysAgo(8), created_by: 'usr-rosa', finished_at: daysAgo(6), finished_by: 'usr-rosa' },
+  ],
+  shopping_list_items: [
+    shopLine('sli-1', 'shop-open', 'ing-onion', 'Onion', 2, 'kg', null, 'usr-ben', null),
+    shopLine('sli-2', 'shop-open', 'ing-milk', 'Fresh milk', 4, 'L', null, 'usr-ben', daysAgo(0)),
+    shopLine('sli-3', 'shop-open', null, 'Dish soap', 1, 'bottle', 'the lemon one', 'usr-mika', null),
+    shopLine('sli-4', 'shop-old', 'ing-chicken', 'Chicken', 5, 'kg', null, 'usr-rosa', daysAgo(6)),
+    shopLine('sli-5', 'shop-old', 'ing-egg', 'Eggs', 60, 'pieces', '2 trays', 'usr-rosa', daysAgo(6)),
+    shopLine('sli-6', 'shop-old', null, 'Ice', 2, 'packs', null, 'usr-ben', daysAgo(6)),
+    shopLine('sli-7', 'shop-old', 'ing-tomato', 'Tomato', 1, 'kg', null, 'usr-rosa', null),
+  ],
+
   waste_log: [],
   purchases: [],
   activity_log: [],
@@ -143,6 +160,14 @@ export const fixtures = {
 }
 
 // --- helpers -------------------------------------------------------------
+
+function shopLine(id, listId, ingredientId, name, quantity, unit, note, addedBy, boughtAt) {
+  return {
+    id, list_id: listId, ingredient_id: ingredientId, name, quantity, unit, note,
+    added_by: addedBy, added_at: daysAgo(1), bought_at: boughtAt,
+    bought_by: boughtAt ? addedBy : null, carried_over: false,
+  }
+}
 
 function ing(id, name, unit, quantity, min, cost, supplierId, meal, shelf, notes, category = null, pack = null) {
   const sup = fixturesSupplierName(supplierId)

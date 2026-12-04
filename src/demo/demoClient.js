@@ -18,6 +18,7 @@ const OPS = {
   neq: (v, t) => v !== t,
   in: (v, t) => Array.isArray(t) && t.includes(v),
   is: (v, t) => (t === null ? v === null || v === undefined : v === t),
+  not_is: (v, t) => !(t === null ? v === null || v === undefined : v === t),
   gte: (v, t) => v >= t,
   lte: (v, t) => v <= t,
   gt: (v, t) => v > t,
@@ -56,6 +57,7 @@ class Builder {
   neq(c, v) { this.filters.push({ col: c, op: 'neq', val: v }); return this }
   in(c, v) { this.filters.push({ col: c, op: 'in', val: v }); return this }
   is(c, v) { this.filters.push({ col: c, op: 'is', val: v }); return this }
+  not(c, op, v) { this.filters.push({ col: c, op: `not_${op}`, val: v }); return this }
   gte(c, v) { this.filters.push({ col: c, op: 'gte', val: v }); return this }
   lte(c, v) { this.filters.push({ col: c, op: 'lte', val: v }); return this }
   gt(c, v) { this.filters.push({ col: c, op: 'gt', val: v }); return this }

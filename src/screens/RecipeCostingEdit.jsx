@@ -30,6 +30,9 @@ export default function RecipeCostingEdit() {
             unit: l.unit ?? '',
             qty: (r.tiers ?? [{}]).map((_, i) => String(l.qty?.[i] ?? '')),
             costs: (r.tiers ?? [{}]).map((_, i) => String(l.costs?.[i] ?? '')),
+            // Words kept from an Excel import ("1 head"). Carried through
+            // untouched unless amounts are typed for this line.
+            measure: l.measure ?? null,
           }))
         )
       })
@@ -64,6 +67,8 @@ export default function RecipeCostingEdit() {
     if (hasQty) {
       out.qty = l.qty.map((q) => (q === '' ? null : Number(q)))
       if (l.unit) out.unit = l.unit
+    } else if (l.measure?.some(Boolean)) {
+      out.measure = l.measure
     }
     return out
   })
@@ -194,7 +199,7 @@ export default function RecipeCostingEdit() {
                           min="0"
                           value={l.qty?.[ti] ?? ''}
                           onChange={(e) => setQty(idx, ti, e.target.value)}
-                          placeholder={l.unit ? shortUnit(l.unit) : 'qty'}
+                          placeholder={l.measure?.[ti] || (l.unit ? shortUnit(l.unit) : 'qty')}
                         />
                         <input
                           type="number"

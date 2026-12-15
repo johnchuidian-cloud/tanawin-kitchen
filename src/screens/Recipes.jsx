@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { fetchRecipes, priceRange, addRecipe } from '../lib/recipes.js'
 import { MEAL_TAGS } from '../lib/inventory.js'
+import { exportRecipes } from '../lib/recipeExcel.js'
 
 const MEAL_SHORT = { breakfast: '🌅 Breakfast', lunch_dinner: '🌇 Lunch/Dinner', both: '☀️ All day' }
 const BLANK = { name: '', category: '', paxTier: '1', mealTag: '' }
@@ -15,6 +16,7 @@ export default function Recipes() {
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState(BLANK)
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -32,6 +34,19 @@ export default function Recipes() {
   // Existing categories, offered as suggestions so the list doesn't sprout
   // near-duplicates ("Dessert" vs "Desserts").
   const categories = recipes ? [...new Set(recipes.map((r) => r.category).filter(Boolean))].sort() : []
+
+  // Owner only: the file carries every cost and price.
+  const handleExport = async () => {
+    setError('')
+    setExporting(true)
+    try {
+      await exportRecipes()
+    } catch (err) {
+      setError(err.message || 'Could not export. Try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const handleAdd = async (e) => {
     e.preventDefault()
@@ -58,7 +73,21 @@ export default function Recipes() {
 
   return (
     <>
-      <h2 className="title">Recipes</h2>
+      <div className="title-row">
+        <h2 className="title">Recipes</h2>
+        {role === 'admin' ? (
+          <div className="title-actions">
+            <button className="mini-btn" onClick={() => navigate('/recipes/import')}>
+              ⬆️ Import
+            </button>
+            {recipes ? (
+              <button className="mini-btn" onClick={handleExport} disabled={exporting}>
+                {exporting ? 'Exporting…' : '⬇️ Export'}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {error ? <div className="error" style={{ marginTop: 12 }}>{error}</div> : null}
       {!recipes && !error ? <div className="muted">Loading…</div> : null}

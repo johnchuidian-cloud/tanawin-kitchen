@@ -14,6 +14,7 @@ import StockHistory from './screens/StockHistory.jsx'
 import WasteLog from './screens/WasteLog.jsx'
 import Recipes from './screens/Recipes.jsx'
 import RecipeDetail from './screens/RecipeDetail.jsx'
+import RecipeImport from './screens/RecipeImport.jsx'
 import RecipeEdit from './screens/RecipeEdit.jsx'
 import RecipeIngredientsEdit from './screens/RecipeIngredientsEdit.jsx'
 import RecipeCostingEdit from './screens/RecipeCostingEdit.jsx'
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/count" element={<CountStock />} />
           <Route path="/history" element={<StockHistory />} />
           <Route path="/recipes" element={<Recipes />} />
+          <Route path="/recipes/import" element={<RecipeImport />} />
           <Route path="/recipes/:id" element={<RecipeDetail />} />
           <Route path="/recipes/:id/edit" element={<RecipeEdit />} />
           <Route path="/recipes/:id/ingredients" element={<RecipeIngredientsEdit />} />

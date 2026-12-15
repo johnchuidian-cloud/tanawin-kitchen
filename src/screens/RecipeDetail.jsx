@@ -211,6 +211,9 @@ export default function RecipeDetail() {
                           <span className="cell-qty">
                             {fmtQty(l.qty[ti])} {l.unit ? shortUnit(l.unit) : ''}
                           </span>
+                        ) : l.measure?.[ti] ? (
+                          // Words kept from an Excel import ("1 head")
+                          <span className="cell-qty">{l.measure[ti]}</span>
                         ) : null}
                         <span className="cell-cost">{peso(l.costs?.[ti] ?? 0)}</span>
                       </td>

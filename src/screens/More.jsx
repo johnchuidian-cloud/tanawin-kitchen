@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { TEXT_SIZES, getTextSize, setTextSize } from '../lib/textSize.js'
 
 const LINKS = [
   { to: '/history', icon: '📈', name: 'Stock history', desc: 'Day by day, per item' },
@@ -17,10 +19,35 @@ export default function More() {
   const navigate = useNavigate()
   const { role } = useAuth()
   const links = LINKS.filter((l) => !l.adminOnly || role === 'admin')
+  const [textSize, setTextSizeState] = useState(getTextSize)
+
+  const pickSize = (key) => {
+    setTextSize(key)
+    setTextSizeState(key)
+  }
 
   return (
     <>
       <h2 className="title">More</h2>
+      <div className="card" style={{ marginTop: 14 }}>
+        <div className="section-label" style={{ margin: 0 }}>🔎 Text size</div>
+        <div className="text-size" role="group" aria-label="Text size">
+          {TEXT_SIZES.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              className={textSize === s.key ? 'on' : ''}
+              aria-pressed={textSize === s.key}
+              onClick={() => pickSize(s.key)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="muted" style={{ marginTop: 8 }}>
+          Makes the whole app bigger on this phone only. You can also pinch to zoom.
+        </div>
+      </div>
       <div className="card" style={{ marginTop: 14 }}>
         {links.map((l) => (
           <button

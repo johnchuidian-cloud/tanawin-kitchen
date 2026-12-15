@@ -51,9 +51,9 @@ body{
 .pick-row:last-child{border-bottom:none}
 .pick-row input{width:17px;height:17px;flex:none;accent-color:var(--terra)}
 .pick-name{font-size:13.5px;color:var(--ink);flex:1}
-.pick-unit{font-size:11px;color:var(--ink-soft);margin-left:4px}
+.pick-unit{font-size:12px;color:var(--ink-soft);margin-left:4px}
 .pick-note{
-  display:block;font-size:10.5px;color:var(--terra-soft);font-weight:600;margin-top:1px;
+  display:block;font-size:12px;color:var(--terra-soft);font-weight:600;margin-top:1px;
 }
 
 /* ---- inventory search + A–Z rail ---- */
@@ -78,12 +78,12 @@ body{
   background:rgba(251,246,239,.82);backdrop-filter:blur(2px);
 }
 .az-rail button{
-  background:none;border:none;cursor:pointer;font:inherit;font-size:9.5px;font-weight:700;
+  background:none;border:none;cursor:pointer;font:inherit;font-size:11px;font-weight:700;
   line-height:1.32;padding:0 3px;color:var(--terra-light);
 }
 .az-rail button:disabled{opacity:.25;cursor:default}
 .letter-head{
-  font-size:11px;font-weight:800;color:var(--terra-light);letter-spacing:.6px;
+  font-size:12px;font-weight:800;color:var(--terra-light);letter-spacing:.6px;
   padding:8px 4px 2px;border-bottom:1px solid var(--line);
 }
 .letter-head .group-count{font-weight:600;color:var(--ink-soft);letter-spacing:0}
@@ -102,12 +102,12 @@ body{
 }
 .row.inv-row.editing{grid-template-columns:minmax(0,1fr)}
 .inv-cols{
-  padding:0 6px 6px;font-size:9.5px;font-weight:800;letter-spacing:.5px;
+  padding:0 6px 6px;font-size:11px;font-weight:800;letter-spacing:.5px;
   text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line);
 }
 .inv-cols .r{text-align:right}
 .inv-card .row{padding:10px 6px}
-.inv-unit{font-size:11.5px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.inv-unit{font-size:12px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
 .inv-row .qty{font-size:15px}
 /* Stacked: the item column is already 2–4 lines tall, so two buttons on top
    of each other cost no height and leave the item name more width. */
@@ -169,7 +169,7 @@ body{
 .stock-chart{padding:4px 2px 2px}
 .stock-chart-svg{width:100%;height:auto;display:block;margin:2px 0 4px;touch-action:manipulation}
 .chart-legend{
-  display:flex;flex-wrap:wrap;gap:10px;font-size:10.5px;color:var(--ink-soft);
+  display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-soft);
   margin:2px 2px 8px;align-items:center;
 }
 .chart-legend span{display:inline-flex;align-items:center;gap:4px}
@@ -212,16 +212,16 @@ body{
   position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);
   color:#F1E4D6;font-size:.5em;line-height:1;  /* cream-on-maroon, per logo */
 }
-.appbar .sub{font-size:11px;opacity:.8;font-weight:500;margin-top:1px}
+.appbar .sub{font-size:12px;opacity:.8;font-weight:500;margin-top:1px}
 .appbar .role{
   margin-left:auto;background:rgba(255,255,255,.16);
-  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;
+  padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;
   border:none;color:var(--cream);font-family:inherit;cursor:pointer;
 }
 /* admin-only jump back to the Hub launcher; sits left of the role badge */
 .hub-link{
   margin-left:auto;background:rgba(255,255,255,.16);
-  padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;
+  padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;
   color:var(--cream);text-decoration:none;flex:none;
 }
 .hub-link + .role-wrap{margin-left:0}
@@ -245,9 +245,9 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .stat.low .num{color:#A5701A}
 .stat.out .num{color:var(--terra)}
 .stat.pend .num{color:var(--ink)}
-.stat .lbl{font-size:10px;color:var(--ink-soft);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.stat .lbl{font-size:12px;color:var(--ink-soft);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
 
-.section-label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--terra-light);margin:6px 2px 10px}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--terra-light);margin:6px 2px 10px}
 
 /* ---- action grid ---- */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
@@ -263,9 +263,9 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px;
 }
 .action .name{font-weight:700;font-size:14.5px;color:var(--ink)}
-.action .desc{font-size:11px;color:var(--ink-soft);margin-top:2px}
+.action .desc{font-size:12px;color:var(--ink-soft);margin-top:2px}
 .action .badge{
-  float:right;background:var(--terra);color:#fff;font-size:10px;font-weight:700;
+  float:right;background:var(--terra);color:#fff;font-size:12px;font-weight:700;
   padding:2px 7px;border-radius:10px;margin-top:-2px;
 }
 
@@ -279,10 +279,10 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .dot.mid{background:var(--amber)}
 .row .info{flex:1}
 .row .info .n{font-weight:650;font-size:14px}
-.row .info .m{font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+.row .info .m{font-size:12px;color:var(--ink-soft);margin-top:1px}
 .row .qty{font-weight:700;font-size:14px;text-align:right}
-.row .qty small{display:block;font-weight:500;color:var(--ink-soft);font-size:10px}
-.pill{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.row .qty small{display:block;font-weight:500;color:var(--ink-soft);font-size:12px}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px}
 .pill.low{background:#F6E0D5;color:var(--terra)}
 .pill.ok{background:#E1EADD;color:var(--green)}
 
@@ -308,10 +308,10 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   text-decoration:none;
 }
 .nav a .ni{font-size:19px}
-.nav a .nl{font-size:10px;font-weight:600}
+.nav a .nl{font-size:12px;font-weight:600}
 .nav a.on{color:var(--terra)}
 
-.note{font-size:11px;color:var(--ink-soft);background:var(--cream-2);border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.5}
+.note{font-size:12px;color:var(--ink-soft);background:var(--cream-2);border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.5}
 
 /* ---- finance import: search, date groups, remembered tags ---- */
 .import-search{
@@ -327,7 +327,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .group-head.standalone{margin:8px 0 8px}
 .group-total{color:var(--ink-soft);font-weight:600;font-size:12px}
 .tag-remembered{
-  font-size:9.5px;font-weight:700;color:var(--green);background:#E1EADD;
+  font-size:11px;font-weight:700;color:var(--green);background:#E1EADD;
   padding:2px 7px;border-radius:10px;margin-left:7px;vertical-align:1px;
   text-transform:uppercase;letter-spacing:.3px;
 }
@@ -337,11 +337,11 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .row-action{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
 .mini-btn{
   background:none;border:1.5px solid var(--terra);color:var(--terra);border-radius:9px;
-  font-size:11px;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;
+  font-size:12px;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;
 }
 .mini-btn:active{background:var(--cream-2)}
 .mini-btn:disabled{opacity:.5}
-.undone-tag{font-size:10px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px}
+.undone-tag{font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px}
 
 /* ---- duplicate-name guard + inline add-from-dropdown ---- */
 .dupe-warn{
@@ -349,7 +349,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   padding:12px 13px;margin-bottom:13px;
 }
 .dupe-title{font-size:13px;font-weight:700;color:var(--ink)}
-.dupe-sub{font-size:11.5px;color:var(--ink-soft);margin-top:3px}
+.dupe-sub{font-size:12px;color:var(--ink-soft);margin-top:3px}
 .dupe-warn .appr-actions{margin-top:10px}
 .inline-add{
   background:var(--cream-2);border:1px solid var(--line);border-radius:12px;
@@ -361,7 +361,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .meal-filter{display:flex;gap:7px;margin:12px 0 4px;flex-wrap:wrap}
 .chip{
   background:#fff;border:1px solid var(--line);border-radius:20px;
-  padding:6px 12px;font-size:11.5px;font-weight:600;color:var(--ink-soft);
+  padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink-soft);
   font-family:inherit;cursor:pointer;
 }
 .chip.on{background:var(--terra);border-color:var(--terra);color:#fff}
@@ -400,7 +400,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 
 /* ---- approvals ---- */
 .approval{border-left:4px solid var(--amber)}
-.approval .who{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.approval .who{font-size:12px;color:var(--ink-soft);margin-top:2px}
 .appr-actions{display:flex;gap:9px;margin-top:11px}
 .appr-actions .btn{margin-top:0}
 
@@ -413,12 +413,12 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   font-size:14px;font-family:inherit;background:#fff;color:var(--ink);text-align:right;
 }
 .line-edit input:focus{outline:none;border-color:var(--terra-light)}
-.line-edit .lu{font-size:11.5px;color:var(--ink-soft);width:24px}
+.line-edit .lu{font-size:12px;color:var(--ink-soft);width:24px}
 /* unit picker on a recipe line: the recipe's own unit, not necessarily the
    one the item is stocked in */
 .line-edit .line-unit{
   flex:none;width:62px;padding:7px 4px;border:1px solid var(--line);border-radius:8px;
-  font-size:11.5px;font-family:inherit;background:var(--cream-2);color:var(--ink-soft);
+  font-size:12px;font-family:inherit;background:var(--cream-2);color:var(--ink-soft);
 }
 .line-edit .rm{
   background:none;border:none;color:var(--terra);font-size:15px;cursor:pointer;
@@ -429,7 +429,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .tier-table-wrap{padding:6px 14px;overflow-x:auto}
 .tier-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .tier-table th{
-  text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;
+  text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;
   color:var(--ink-soft);font-weight:700;padding:8px 8px 6px 2px;border-bottom:1px solid var(--line);
 }
 .tier-table td{padding:9px 8px 9px 2px;border-bottom:1px dashed var(--line)}
@@ -441,7 +441,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .cost-grid-wrap{overflow-x:auto}
 .cost-grid{width:100%;border-collapse:collapse;font-size:13px}
 .cost-grid th{
-  text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;
+  text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;
   color:var(--ink-soft);font-weight:700;padding:6px 6px 6px 2px;border-bottom:1px solid var(--line);
 }
 .cost-grid td{padding:6px 6px 6px 2px;border-bottom:1px dashed var(--line)}
@@ -471,7 +471,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   display:flex;justify-content:space-between;align-items:center;
 }
 .recipe-cost .big{font-size:22px;font-weight:800;color:var(--terra)}
-.cost-lbl{font-size:11px;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}
+.cost-lbl{font-size:12px;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}
 .ing-line{
   display:flex;justify-content:space-between;padding:9px 0;
   border-bottom:1px dashed var(--line);font-size:13.5px;
@@ -500,7 +500,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .ext-link:last-child{border-bottom:none}
 .ext-link .m{
-  display:block;font-weight:500;font-size:11px;color:var(--ink-soft);
+  display:block;font-weight:500;font-size:12px;color:var(--ink-soft);
   margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
@@ -513,7 +513,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 
 /* ---- form fields ---- */
 .field{margin-bottom:13px}
-.field label{font-size:11.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.field label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
 .field input,.field select,.field textarea{
   width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;
   font-size:14px;font-family:inherit;background:#fff;color:var(--ink);
@@ -531,7 +531,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .guest-banner{
   background:#EFE6DA;border:1px dashed var(--terra-light);color:var(--terra-soft);
-  font-size:11.5px;font-weight:600;padding:9px 12px;border-radius:11px;
+  font-size:12px;font-weight:600;padding:9px 12px;border-radius:11px;
   margin-top:14px;text-align:center;
 }
 
@@ -566,7 +566,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .user-btn .avatar.admin{background:#E1EADD}
 .avatar svg,.avatar-sm svg{width:100%;height:100%;display:block;border-radius:50%}
 .user-btn .un{font-weight:700;font-size:15px;display:block}
-.user-btn .ur{font-size:11.5px;color:var(--ink-soft);margin-top:1px;display:block}
+.user-btn .ur{font-size:12px;color:var(--ink-soft);margin-top:1px;display:block}
 .pin-input{
   width:100%;text-align:center;font-size:26px;letter-spacing:.5em;
   padding:13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;
@@ -592,7 +592,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .menu .who{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
 .menu .who .n{font-weight:700;font-size:13px}
-.menu .who .r{font-size:11px;color:var(--ink-soft);margin-top:1px}
+.menu .who .r{font-size:12px;color:var(--ink-soft);margin-top:1px}
 .menu button{
   width:100%;text-align:left;background:none;border:none;font-family:inherit;
   padding:11px 14px;font-size:13px;font-weight:600;color:var(--terra);cursor:pointer;
@@ -604,7 +604,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
   background:var(--cream-2);border-radius:11px;padding:11px 12px;margin:11px 0 0;
 }
 .qty-confirm label{
-  font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;
+  font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;
   letter-spacing:.3px;display:block;margin-bottom:6px;
 }
 .qty-confirm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -614,19 +614,19 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .qty-confirm-row input:focus{outline:none;border-color:var(--terra-light)}
 .qc-unit{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
-.qc-note{font-size:11px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
+.qc-note{font-size:12px;color:var(--ink-soft);margin-top:7px;line-height:1.5}
 
 /* ---- costing grid: quantity above cost in each cell ---- */
 .cost-grid .qty-cell{margin-bottom:5px;background:var(--cream-2)}
 .cost-grid .line-unit{
   width:100%;margin-top:5px;padding:6px 8px;border:1px solid var(--line);
-  border-radius:8px;font-size:11px;font-family:inherit;background:var(--cream-2);color:var(--ink-soft);
+  border-radius:8px;font-size:12px;font-family:inherit;background:var(--cream-2);color:var(--ink-soft);
 }
 .cost-grid.readonly .cell-qty{
   display:block;font-weight:700;font-size:12.5px;color:var(--ink);
 }
 .cost-grid.readonly .cell-cost{
-  display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px;
+  display:block;font-size:12px;color:var(--ink-soft);margin-top:1px;
 }
 
 /* ---- shopping list ---- */
@@ -646,10 +646,10 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .shop-match:active{background:var(--cream-2)}
 .shop-match .n{font-weight:650;font-size:14px}
-.shop-match .m{font-size:11.5px;color:var(--ink-soft)}
+.shop-match .m{font-size:12px;color:var(--ink-soft)}
 .shop-match.typed .n{color:var(--terra)}
 .shop-tag{
-  font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin-left:7px;
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin-left:7px;
   padding:2px 6px;border-radius:8px;background:#FBF0CC;color:#7A5410;vertical-align:1px;
 }
 .shop-tag.on{background:var(--cream-2);color:var(--ink-soft)}
@@ -662,7 +662,7 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 }
 .shop-info:disabled,.shop-info.static{cursor:default}
 .shop-info .n{font-weight:650;font-size:14.5px;overflow-wrap:anywhere}
-.shop-info .m{font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+.shop-info .m{font-size:12px;color:var(--ink-soft);margin-top:1px}
 .shop-amt{font-weight:700;color:var(--terra)}
 .shop-row.done .n{text-decoration:line-through;color:var(--ink-soft)}
 .shop-row.done .shop-amt{color:var(--ink-soft)}
@@ -670,3 +670,18 @@ h2.title{font-size:20px;color:var(--terra);margin-bottom:3px;font-weight:700}
 .shop-unit{font-size:13px;font-weight:600;color:var(--ink-soft)}
 .shop-suggest{opacity:.92}
 .shop-suggest .shop-row:last-child{border-bottom:none}
+
+/* ---- readability ----
+   Typing boxes at 16px: below that, iPhones zoom the page in whenever a box
+   is tapped (the reason pinch-zoom used to be switched off). Android doesn't
+   jump, but the bigger text helps there too. :not(.pin-input) keeps the big
+   PIN digits. */
+input:not([type=checkbox]):not([type=radio]):not(.pin-input),select,textarea{font-size:16px}
+
+/* More → Text size */
+.text-size{display:flex;gap:6px;margin-top:10px}
+.text-size button{
+  flex:1;padding:9px 4px;border:1.5px solid var(--line);border-radius:11px;background:#fff;
+  font-family:inherit;font-weight:700;color:var(--ink-soft);cursor:pointer;line-height:1.1;
+}
+.text-size button.on{border-color:var(--terra);color:var(--terra);background:var(--cream-2)}

@@ -196,7 +196,7 @@ export default function Purchases() {
               <div className="toggle-row" style={{ marginTop: 14 }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '13.5px' }}>Pull from Tanawin Finance</div>
-                  <div className="muted" style={{ fontSize: 11 }}>Import purchases already recorded there</div>
+                  <div className="muted" style={{ fontSize: 12 }}>Import purchases already recorded there</div>
                 </div>
                 <button
                   type="button"

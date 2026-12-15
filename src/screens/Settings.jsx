@@ -58,7 +58,7 @@ export default function Settings() {
           <div className="toggle-row">
             <div style={{ paddingRight: 12 }}>
               <div style={{ fontWeight: 700, fontSize: '13.5px' }}>Let staff restock without approval</div>
-              <div className="muted" style={{ fontSize: 11 }}>
+              <div className="muted" style={{ fontSize: 12 }}>
                 {staffDirect
                   ? 'On — staff restocks apply immediately. You can still see and undo them.'
                   : 'Off — staff restocks wait for your approval before taking effect.'}

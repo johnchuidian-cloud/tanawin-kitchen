@@ -35,7 +35,7 @@ export default function Recipes() {
   // near-duplicates ("Dessert" vs "Desserts").
   const categories = recipes ? [...new Set(recipes.map((r) => r.category).filter(Boolean))].sort() : []
 
-  // Owner only: the file carries every cost and price.
+  // Owner and staff (not guests): the file carries every cost and price.
   const handleExport = async () => {
     setError('')
     setExporting(true)
@@ -75,7 +75,7 @@ export default function Recipes() {
     <>
       <div className="title-row">
         <h2 className="title">Recipes</h2>
-        {role === 'admin' ? (
+        {canAdd ? (
           <div className="title-actions">
             <button className="mini-btn" onClick={() => navigate('/recipes/import')}>
               ⬆️ Import

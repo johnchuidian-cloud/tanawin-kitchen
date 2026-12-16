@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { fetchRecipes, peso } from '../lib/recipes.js'
 import { COLUMNS, downloadTemplate, importRecipes, readRecipeFile } from '../lib/recipeExcel.js'
 
-// Import recipes from Excel — owner only. Read → preview → Import. Nothing is
-// written until the owner taps Import, and recipes that already exist are
+// Import recipes from Excel — owner and staff (not guests). Read → preview →
+// Import. Nothing is written until someone taps Import, and recipes that already exist are
 // skipped, never changed (see lib/recipeExcel.js).
 
 function sizeSummary(t) {
@@ -36,11 +36,11 @@ export default function RecipeImport() {
     }
   }, [])
 
-  if (role !== 'admin') {
+  if (role !== 'admin' && role !== 'staff') {
     return (
       <>
         <h2 className="title">Import recipes</h2>
-        <div className="placeholder">Only the owner can import recipes.</div>
+        <div className="placeholder">Only the owner and staff can import recipes.</div>
       </>
     )
   }

@@ -1,5 +1,8 @@
 // ---------------------------------------------------------------------------
-// RECIPE IMPORT / EXPORT — Excel, owner only.
+// RECIPE IMPORT / EXPORT — Excel, owner and staff (not guests). Staff already
+// see every cost and price in the app, and the database has no RLS, so the
+// file shows them nothing new. Imports add new dishes only, hidden from the
+// menu, and the activity log records who imported them.
 //
 // One layout serves both directions, so an export is also a valid import file
 // (a backup that can be read back in):

@@ -695,3 +695,49 @@ input:not([type=checkbox]):not([type=radio]):not(.pin-input),select,textarea{fon
 .import-msgs.bad{color:#A03A2A}
 .import-done .n{font-weight:700;color:var(--ink)}
 .row.import-link{width:100%;background:none;border:none;font:inherit;cursor:pointer;text-align:left}
+
+/* ---- shopping: item menu (bottom sheet) + Undo bar ---- */
+.sheet-backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(61,35,23,.38);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:480px;max-height:88vh;overflow-y:auto;
+  background:var(--cream);border-radius:18px 18px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 28px rgba(61,35,23,.18);
+}
+.sheet-head{font-size:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.sheet-head .n{font-weight:750}
+.sheet-state{
+  display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--green);
+  background:#E1EADD;padding:2px 8px;border-radius:10px;vertical-align:2px;
+}
+.sheet-actions{display:flex;flex-direction:column;gap:9px}
+.sheet-actions .btn{margin-top:0;width:100%;padding:14px;font-size:15px}
+.sheet .sheet-remove{color:#A1301C;border-color:#A1301C}
+.sheet .sheet-cancel{border-color:var(--line);color:var(--ink-soft)}
+.sheet form .sheet-cancel{width:100%;margin-top:9px}
+.sheet .field input,.sheet .field select{background:#fff}
+.sheet-item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+.sheet-item-row .n{font-weight:650;font-size:14.5px;overflow-wrap:anywhere}
+.sheet-search{margin-top:6px}
+.sheet-search input{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;
+  font-family:inherit;background:#fff;color:var(--ink);
+}
+.sheet-search .btn{margin-top:8px;width:100%}
+.undo-bar{
+  position:fixed;z-index:40;left:50%;transform:translateX(-50%);
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  width:calc(100% - 24px);max-width:456px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;
+  box-shadow:0 6px 20px rgba(61,35,23,.25);font-size:14px;font-weight:600;
+}
+.undo-bar .ub-text{flex:1;overflow-wrap:anywhere}
+.undo-bar .ub-undo{
+  background:#fff;color:var(--terra);border:none;border-radius:8px;
+  padding:7px 14px;font:inherit;font-weight:800;cursor:pointer;
+}
+.undo-bar .ub-undo:disabled{opacity:.6}

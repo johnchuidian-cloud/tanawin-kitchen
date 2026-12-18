@@ -9,6 +9,7 @@ import {
   addShoppingItem,
   updateShoppingItem,
   removeShoppingItem,
+  restoreShoppingItem,
   setBought,
   finishList,
   suggestedItems,
@@ -34,70 +35,205 @@ function stockHint(ing) {
 /*
  * Module level on purpose, like every form part in this app: declared inside
  * the screen they'd be rebuilt on each render and lose the caret mid-word.
+ *
+ * Tapping a line opens this sheet: Mark as bought / Not bought yet, Edit,
+ * Remove, Cancel. A mis-tap costs nothing — Cancel, a tap outside or the
+ * Back key closes it untouched.
  */
-function ItemEditor({ item, ingredient, busy, onSave, onRemove, onCancel }) {
+function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, startInEdit, busy, onToggle, onSave, onRemove, onClose }) {
+  const [mode, setMode] = useState(startInEdit ? 'edit' : 'menu')
   const [quantity, setQuantity] = useState(item.quantity == null ? '' : String(item.quantity))
   const [unit, setUnit] = useState(item.unit ?? '')
   const [note, setNote] = useState(item.note ?? '')
-  const min = Number(ingredient?.min_threshold)
+  const [name, setName] = useState(item.name)
+  const [swapTo, setSwapTo] = useState(null) // a different stock item
+  const [searching, setSearching] = useState(false)
+  const [search, setSearch] = useState('')
+  const [unitNote, setUnitNote] = useState('')
+  const shownIng = swapTo ?? ingredient
+  const min = Number(shownIng?.min_threshold)
+  const amount = amountText(item)
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && !busy && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [busy, onClose])
+
+  const matches = searching ? matchStock(search, ingredients, suggestions) : []
+
   return (
-    <form
-      className="edit-panel"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onSave({ quantity, unit, note })
-      }}
-    >
-      <div className="field">
-        <label>How much to buy (optional)</label>
-        <div className={item.ingredient_id ? 'shop-amount' : 'pack-row'}>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="any"
-            min="0"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            placeholder={min > 0 ? `reorder level is ${fmtQty(min)}` : 'e.g. 2'}
-            autoFocus
-            aria-label={`Amount of ${item.name} to buy`}
-          />
-          {item.ingredient_id ? (
-            <span className="shop-unit">{ingredient ? unitLabel(ingredient) : shortUnit(item.unit ?? '')}</span>
-          ) : (
-            <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Unit">
-              <option value="">no unit</option>
-              {UNITS.map((u) => (
-                <option key={u} value={u}>
-                  {u}
-                </option>
-              ))}
-            </select>
-          )}
+    <div className="sheet-backdrop" onClick={() => !busy && onClose()}>
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sheet-head">
+          <span className="n">{item.name}</span>
+          {amount ? <span className="shop-amt"> · {amount}</span> : null}
+          {item.bought_at ? <span className="sheet-state">✓ bought</span> : null}
         </div>
-        {ingredient ? <div className="note" style={{ marginTop: 6 }}>{stockHint(ingredient)}</div> : null}
+
+        {mode === 'menu' ? (
+          <div className="sheet-actions">
+            <button className="btn green" disabled={busy} onClick={onToggle}>
+              {item.bought_at ? '↩️ Not bought yet' : '✅ Mark as bought'}
+            </button>
+            <button className="btn ghost" disabled={busy} onClick={() => setMode('edit')}>
+              ✏️ Edit
+            </button>
+            <button className="btn ghost sheet-remove" disabled={busy} onClick={onRemove}>
+              🗑️ Remove
+            </button>
+            <button className="btn ghost sheet-cancel" disabled={busy} onClick={onClose}>
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              onSave({ quantity, unit, note, name: item.ingredient_id ? undefined : name, ingredient: swapTo })
+            }}
+          >
+            <div className="field">
+              <label>Item</label>
+              {item.ingredient_id ? (
+                <>
+                  <div className="sheet-item-row">
+                    <span className="n">
+                      {shownIng?.name ?? item.name}
+                      {swapTo ? <span className="shop-tag">changed</span> : null}
+                    </span>
+                    {searching ? null : (
+                      <button type="button" className="mini-btn" disabled={busy} onClick={() => setSearching(true)}>
+                        Change item
+                      </button>
+                    )}
+                  </div>
+                  {searching ? (
+                    <div className="sheet-search">
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search stock, e.g. red onion"
+                        aria-label="Search stock for a different item"
+                        autoComplete="off"
+                        autoFocus
+                      />
+                      {search.trim().length >= 2 ? (
+                        <div className="shop-matches" role="list">
+                          {matches.map(({ ingredient: ing }) => {
+                            const taken = ing.id !== item.ingredient_id && onListIds.has(ing.id)
+                            return (
+                              <button
+                                key={ing.id}
+                                type="button"
+                                role="listitem"
+                                className="shop-match"
+                                disabled={busy || taken}
+                                onClick={() => {
+                                  // 2 kg of onion is not 2 g of garlic: a different
+                                  // unit clears the amount rather than carry it over.
+                                  if ((ing.unit ?? '') !== (shownIng?.unit ?? '') && quantity !== '') {
+                                    setQuantity('')
+                                    setUnitNote(`${ing.name} is counted in ${unitLabel(ing)} — type the amount again.`)
+                                  } else setUnitNote('')
+                                  setSwapTo(ing.id === item.ingredient_id ? null : ing)
+                                  setSearching(false)
+                                  setSearch('')
+                                }}
+                              >
+                                <span className="n">
+                                  {ing.name}
+                                  {taken ? <span className="shop-tag on">already on the list</span> : null}
+                                </span>
+                                <span className="m">{stockHint(ing)}</span>
+                              </button>
+                            )
+                          })}
+                          {matches.length ? null : <div className="note">No stock item matches that.</div>}
+                        </div>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        onClick={() => {
+                          setSearching(false)
+                          setSearch('')
+                        }}
+                      >
+                        Keep {shownIng?.name ?? item.name}
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={MAX_ITEM_NAME}
+                  aria-label="What to buy"
+                />
+              )}
+            </div>
+            <div className="field">
+              <label>How much to buy (optional)</label>
+              <div className={item.ingredient_id ? 'shop-amount' : 'pack-row'}>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  min="0"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  placeholder={min > 0 ? `reorder level is ${fmtQty(min)}` : 'e.g. 2'}
+                  autoFocus={startInEdit}
+                  aria-label={`Amount of ${item.name} to buy`}
+                />
+                {item.ingredient_id ? (
+                  <span className="shop-unit">{shownIng ? unitLabel(shownIng) : shortUnit(item.unit ?? '')}</span>
+                ) : (
+                  <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Unit">
+                    <option value="">no unit</option>
+                    {UNITS.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              {unitNote ? <div className="note" style={{ marginTop: 6 }}>{unitNote}</div> : null}
+              {shownIng ? <div className="note" style={{ marginTop: 6 }}>{stockHint(shownIng)}</div> : null}
+            </div>
+            <div className="field">
+              <label>Note (optional)</label>
+              <input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={MAX_ITEM_NOTE}
+                placeholder="e.g. the big pack, ask for fresh"
+              />
+            </div>
+            <div className="appr-actions">
+              <button className="btn green" type="submit" disabled={busy || searching}>
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+              <button className="btn ghost" type="button" disabled={busy} onClick={() => setMode('menu')}>
+                Back
+              </button>
+            </div>
+            <button className="btn ghost sheet-cancel" type="button" disabled={busy} onClick={onClose}>
+              Cancel
+            </button>
+          </form>
+        )}
       </div>
-      <div className="field">
-        <label>Note (optional)</label>
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={MAX_ITEM_NOTE}
-          placeholder="e.g. the big pack, ask for fresh"
-        />
-      </div>
-      <div className="appr-actions">
-        <button className="btn green" type="submit" disabled={busy}>
-          {busy ? 'Saving…' : 'Save'}
-        </button>
-        <button className="btn ghost" type="button" disabled={busy} onClick={onCancel}>
-          Close
-        </button>
-      </div>
-      <button className="btn ghost" type="button" disabled={busy} onClick={onRemove}>
-        Remove from list
-      </button>
-    </form>
+    </div>
   )
 }
 
@@ -115,7 +251,9 @@ export default function Shopping() {
   const [success, setSuccess] = useState('')
   const [busy, setBusy] = useState(false)
   const [typed, setTyped] = useState('')
-  const [editingId, setEditingId] = useState(null)
+  const [sheet, setSheet] = useState(null) // { id, edit } — the line whose menu is open
+  const [undo, setUndo] = useState(null) // { text, fn } — the last tick or removal
+  const undoTimer = useRef(null)
   const [finishing, setFinishing] = useState(false)
   const inputRef = useRef(null)
 
@@ -144,6 +282,22 @@ export default function Shopping() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [load])
 
+  useEffect(() => () => clearTimeout(undoTimer.current), [])
+
+  // One Undo at a time, for a few seconds: a wrong tick or removal is one tap
+  // to fix, wherever the line is on the screen.
+  const showUndo = (text, fn) => {
+    clearTimeout(undoTimer.current)
+    setUndo({ text, fn })
+    undoTimer.current = setTimeout(() => setUndo(null), 6000)
+  }
+  const doUndo = async () => {
+    const u = undo
+    clearTimeout(undoTimer.current)
+    setUndo(null)
+    if (u) await u.fn()
+  }
+
   const items = useMemo(() => state?.items ?? [], [state])
   const ingById = useMemo(() => new Map(ingredients.map((i) => [i.id, i])), [ingredients])
   const nameOf = (id) => users.find((u) => u.id === id)?.name?.split(' ')[0] ?? null
@@ -159,7 +313,9 @@ export default function Shopping() {
     return ing ? groupName(ing) : BY_HAND
   }
   const sortKey = (g) => (g === BY_HAND ? '99999' : categorySortKey(g))
-  const sorted = [...toBuy].sort(
+  // Bought lines stay where they are, crossed out, so nothing moves under a
+  // finger mid-shop.
+  const sorted = [...items].sort(
     (a, b) => sortKey(groupOf(a)).localeCompare(sortKey(groupOf(b))) || a.name.localeCompare(b.name)
   )
 
@@ -191,14 +347,14 @@ export default function Shopping() {
     // Re-read so a list started just now (and its id) is picked up properly.
     await load()
     // Straight into the amount, which is the next thing anyone needs to say.
-    setEditingId(row.id)
+    setSheet({ id: row.id, edit: true })
   }
 
   const addStock = (ingredient) => {
     const already = items.find((i) => i.ingredient_id === ingredient.id)
     if (already) {
       setTyped('')
-      setEditingId(already.id)
+      setSheet({ id: already.id, edit: true })
       setSuccess(`${ingredient.name} is already on the list — change the amount here.`)
       return
     }
@@ -216,7 +372,7 @@ export default function Shopping() {
     const line = sameTypedLine(text, items)
     if (line) {
       setTyped('')
-      setEditingId(line.id)
+      setSheet({ id: line.id, edit: true })
       setSuccess(`${line.name} is already on the list — change the amount here.`)
       return
     }
@@ -228,23 +384,32 @@ export default function Shopping() {
 
   const toggle = async (item) => {
     const row = await run(() => setBought(item, !item.bought_at, currentUser.id))
-    if (row) replaceItem(row)
+    if (!row) return
+    replaceItem(row)
+    setSheet(null)
+    showUndo(row.bought_at ? `${row.name} marked bought` : `${row.name} back on the to-buy list`, async () => {
+      const back = await run(() => setBought(row, !row.bought_at, currentUser.id))
+      if (back) replaceItem(back)
+    })
   }
 
   const save = async (item, fields) => {
-    const row = await run(() => updateShoppingItem(item, fields, currentUser.id), `Saved — ${item.name}.`)
+    const row = await run(() => updateShoppingItem(item, fields, currentUser.id), (r) => `Saved — ${r.name}.`)
     if (row) {
       replaceItem(row)
-      setEditingId(null)
+      setSheet(null)
     }
   }
 
   const remove = async (item) => {
-    const ok = await run(() => removeShoppingItem(item, currentUser.id).then(() => true), `${item.name} removed.`)
-    if (ok) {
-      setState((s) => ({ ...s, items: s.items.filter((i) => i.id !== item.id) }))
-      setEditingId(null)
-    }
+    const ok = await run(() => removeShoppingItem(item, currentUser.id).then(() => true))
+    if (!ok) return
+    setState((s) => ({ ...s, items: s.items.filter((i) => i.id !== item.id) }))
+    setSheet(null)
+    showUndo(`${item.name} removed`, async () => {
+      const back = await run(() => restoreShoppingItem(item, currentUser.id))
+      if (back) setState((s) => ({ ...s, items: [...s.items.filter((i) => i.id !== back.id), back] }))
+    })
   }
 
   const finish = async () => {
@@ -257,11 +422,13 @@ export default function Shopping() {
     if (carried !== undefined) await load()
   }
 
+  const sheetItem = sheet ? items.find((i) => i.id === sheet.id) ?? null : null
+  const closeSheet = useCallback(() => setSheet(null), [])
+
   const renderItem = (item) => {
     const ing = item.ingredient_id ? ingById.get(item.ingredient_id) : null
     const amount = amountText(item)
     const by = nameOf(item.added_by)
-    const editing = editingId === item.id
     return (
       <div key={item.id}>
         <div className={`shop-row ${item.bought_at ? 'done' : ''}`}>
@@ -277,8 +444,8 @@ export default function Shopping() {
             type="button"
             className="shop-info"
             disabled={!canEdit}
-            onClick={() => setEditingId(editing ? null : item.id)}
-            aria-expanded={editing}
+            onClick={() => setSheet({ id: item.id, edit: false })}
+            aria-haspopup="dialog"
           >
             <span className="n">
               {item.name}
@@ -297,17 +464,6 @@ export default function Shopping() {
             </span>
           </button>
         </div>
-        {editing && canEdit ? (
-          <ItemEditor
-            key={item.id}
-            item={item}
-            ingredient={ing}
-            busy={busy}
-            onSave={(fields) => save(item, fields)}
-            onRemove={() => remove(item)}
-            onCancel={() => setEditingId(null)}
-          />
-        ) : null}
       </div>
     )
   }
@@ -411,12 +567,6 @@ export default function Shopping() {
                 )
               })}
               {toBuy.length === 0 ? <div className="note">Everything is ticked. Tap Done shopping to save the list.</div> : null}
-              {bought.length ? (
-                <>
-                  <div className="letter-head">✅ Bought · {bought.length}</div>
-                  {[...bought].sort((a, b) => a.name.localeCompare(b.name)).map(renderItem)}
-                </>
-              ) : null}
             </div>
           ) : null}
 
@@ -448,14 +598,14 @@ export default function Shopping() {
                   disabled={busy || bought.length === 0}
                   onClick={() => {
                     setFinishing(true)
-                    setEditingId(null)
+                    setSheet(null)
                   }}
                 >
                   ✅ Done shopping
                 </button>
                 {bought.length === 0 ? (
                   <div className="note" style={{ marginTop: 0, marginBottom: 11 }}>
-                    Tick what you bought, then tap Done shopping.
+                    Tick what you bought (or tap an item for more), then tap Done shopping.
                   </div>
                 ) : null}
               </>
@@ -492,6 +642,32 @@ export default function Shopping() {
             </div>
           ) : null}
         </>
+      ) : null}
+
+      {sheetItem && canEdit ? (
+        <ItemSheet
+          key={sheetItem.id}
+          item={sheetItem}
+          ingredient={sheetItem.ingredient_id ? ingById.get(sheetItem.ingredient_id) : null}
+          ingredients={ingredients}
+          suggestions={suggestions}
+          onListIds={onListIds}
+          startInEdit={sheet.edit}
+          busy={busy}
+          onToggle={() => toggle(sheetItem)}
+          onSave={(fields) => save(sheetItem, fields)}
+          onRemove={() => remove(sheetItem)}
+          onClose={closeSheet}
+        />
+      ) : null}
+
+      {undo ? (
+        <div className="undo-bar" role="status">
+          <span className="ub-text">{undo.text}</span>
+          <button type="button" className="ub-undo" disabled={busy} onClick={doUndo}>
+            Undo
+          </button>
+        </div>
       ) : null}
     </>
   )

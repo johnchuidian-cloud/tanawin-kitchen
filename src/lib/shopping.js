@@ -120,21 +120,40 @@ export async function addShoppingItem({ ingredient, name, quantity, unit, note }
   return data
 }
 
-export async function updateShoppingItem(item, { quantity, unit, note }, actorId) {
+/**
+ * Change a line. Amount and note always; on a hand-typed line also its name
+ * and unit. `ingredient` swaps a line for a different stock item (Onion →
+ * Red onion): the name and unit follow the new item, amount and note stay.
+ */
+export async function updateShoppingItem(item, { quantity, unit, note, name, ingredient }, actorId) {
   const patch = {
     quantity: cleanQty(quantity),
     note: cleanText(note, MAX_ITEM_NOTE) || null,
   }
-  // A stock item keeps its stock unit; only hand-typed lines choose one.
-  if (!item.ingredient_id) patch.unit = cleanText(unit, 20) || null
+  if (ingredient && ingredient.id !== item.ingredient_id) {
+    patch.ingredient_id = ingredient.id
+    patch.name = cleanText(ingredient.name, MAX_ITEM_NAME)
+    patch.unit = ingredient.unit ?? null
+  } else if (!item.ingredient_id) {
+    // A stock item keeps its stock unit; only hand-typed lines choose one.
+    patch.unit = cleanText(unit, 20) || null
+    if (name !== undefined) {
+      patch.name = cleanText(name, MAX_ITEM_NAME)
+      if (!patch.name) throw new Error('Type what needs buying.')
+    }
+  }
   const { data, error } = await supabase
     .from('shopping_list_items')
     .update(patch)
     .eq('id', item.id)
     .select(ITEM_COLS)
     .single()
-  if (error) throw new Error(plain(error, 'Could not save. Try again.'))
-  await logActivity(`Shopping list — changed ${item.name}${amountText(data) ? ` (${amountText(data)})` : ''}`, actorId, {
+  if (error) {
+    if (error.code === '23505') throw new Error(`${patch.name ?? item.name} is already on the list.`)
+    throw new Error(plain(error, 'Could not save. Try again.'))
+  }
+  const renamed = data.name !== item.name ? `${item.name} → ${data.name}` : item.name
+  await logActivity(`Shopping list — changed ${renamed}${amountText(data) ? ` (${amountText(data)})` : ''}`, actorId, {
     type: 'shopping_edit',
     list_id: item.list_id,
   })
@@ -145,6 +164,21 @@ export async function removeShoppingItem(item, actorId) {
   const { error } = await supabase.from('shopping_list_items').delete().eq('id', item.id)
   if (error) throw new Error(plain(error, 'Could not remove it. Try again.'))
   await logActivity(`Shopping list — removed ${item.name}`, actorId, { type: 'shopping_remove', list_id: item.list_id })
+}
+
+// Undo for Remove: the same line back, same id, who added it and whether it
+// was bought. Refused like any other change if the list was finished since.
+export async function restoreShoppingItem(item, actorId) {
+  const row = {}
+  for (const k of ITEM_COLS.split(', ')) if (item[k] != null) row[k] = item[k]
+  row.carried_over = !!item.carried_over
+  const { data, error } = await supabase.from('shopping_list_items').insert(row).select(ITEM_COLS).single()
+  if (error) {
+    if (error.code === '23505') throw new Error(`${item.name} is already back on the list.`)
+    throw new Error(plain(error, 'Could not put it back. Add it again.'))
+  }
+  await logActivity(`Shopping list — put back ${item.name}`, actorId, { type: 'shopping_add', list_id: item.list_id })
+  return data
 }
 
 export async function setBought(item, bought, actorId) {

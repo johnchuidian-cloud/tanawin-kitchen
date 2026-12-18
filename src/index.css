@@ -768,3 +768,19 @@ input:not([type=checkbox]):not([type=radio]):not(.pin-input),select,textarea{fon
 .select-bar .sb-btn.plain{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
 .select-bar .sb-btn:disabled{opacity:.45}
 .select-spacer{height:110px}
+
+/* ---- Past lists: Select, Deleted lists, deleted banner ---- */
+.select-bar .sb-actions.two{grid-template-columns:1fr auto}
+.row.cat-row.picked{background:var(--cream-2)}
+.pick-box{
+  width:24px;height:24px;flex:none;border:2px solid var(--terra);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+}
+.pick-box.on{background:var(--terra)}
+.deleted-lists summary{cursor:pointer;font-weight:700;color:var(--ink-soft);font-size:14px;padding:2px 0}
+.deleted-lists[open] summary{margin-bottom:4px}
+.deleted-lists .shop-row:last-child{border-bottom:none}
+.deleted-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;
+  font-size:13px;font-weight:600;color:#A1301C;
+}

@@ -291,17 +291,41 @@ export async function finishList(list, items, actorId) {
   return leftover.length
 }
 
-/** Finished lists, newest first, each with its bought / not-bought counts. */
+// ---- Past lists (migration 16 adds Delete = hide) ----------------------------
+//
+// "Delete" hides a finished list: it leaves Past lists for everyone and shows
+// under "Deleted lists" for the owner, who can restore it. The record and its
+// items are never erased (migration 15's triggers refuse that anyway).
+
+const ARCHIVE_COLS = `${LIST_COLS}, hidden_at, hidden_by`
+// Before migration 16 the two columns don't exist: PostgREST answers 42703
+// (or PGRST204 for a write). The archive still loads, just without Delete.
+const noHideColumns = (error) => error?.code === '42703' || error?.code === 'PGRST204'
+
+const doneLists = (cols) => () =>
+  supabase
+    .from('shopping_lists')
+    .select(cols)
+    .eq('status', 'done')
+    .order('finished_at', { ascending: false })
+    .order('id')
+
+/**
+ * Finished lists, newest first, each with its bought / not-bought counts.
+ * { lists, hidden, canHide } — hidden is [] and canHide false before
+ * migration 16.
+ */
 export async function fetchArchive() {
-  const lists = await fetchAllRows(() =>
-    supabase
-      .from('shopping_lists')
-      .select(LIST_COLS)
-      .eq('status', 'done')
-      .order('finished_at', { ascending: false })
-      .order('id')
-  )
-  if (!lists.length) return []
+  let canHide = true
+  let lists
+  try {
+    lists = await fetchAllRows(doneLists(ARCHIVE_COLS))
+  } catch (error) {
+    if (!noHideColumns(error)) throw error
+    canHide = false
+    lists = await fetchAllRows(doneLists(LIST_COLS))
+  }
+  if (!lists.length) return { lists: [], hidden: [], canHide }
   const ids = lists.map((l) => l.id)
   // Two light columns per line, in chunks so the URL stays short.
   const lines = []
@@ -313,19 +337,72 @@ export async function fetchArchive() {
       ))
     )
   }
-  return lists.map((l) => {
+  const counted = lists.map((l) => {
     const mine = lines.filter((x) => x.list_id === l.id)
     const bought = mine.filter((x) => x.bought_at).length
     return { ...l, bought, notBought: mine.length - bought }
   })
+  return {
+    lists: counted.filter((l) => !l.hidden_at),
+    hidden: counted.filter((l) => l.hidden_at).sort((a, b) => (a.hidden_at < b.hidden_at ? 1 : -1)),
+    canHide,
+  }
 }
 
 export async function fetchList(listId) {
-  const { data, error } = await supabase.from('shopping_lists').select(LIST_COLS).eq('id', listId).limit(1)
-  if (error) throw error
-  const list = data?.[0]
+  let canHide = true
+  let res = await supabase.from('shopping_lists').select(ARCHIVE_COLS).eq('id', listId).limit(1)
+  if (res.error && noHideColumns(res.error)) {
+    canHide = false
+    res = await supabase.from('shopping_lists').select(LIST_COLS).eq('id', listId).limit(1)
+  }
+  if (res.error) throw res.error
+  const list = res.data?.[0]
   if (!list) return null
-  return { list, items: await fetchListItems(listId) }
+  return { list, items: await fetchListItems(listId), canHide }
+}
+
+const listDate = (l) =>
+  l.finished_at
+    ? new Date(l.finished_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    : 'undated'
+const listNames = (lists) =>
+  lists.slice(0, 8).map(listDate).join(', ') + (lists.length > 8 ? `, and ${lists.length - 8} more` : '')
+
+/** Delete (hide) finished lists. Returns the rows that changed. */
+export async function hideLists(lists, actorId) {
+  if (!lists.length) return []
+  const { data, error } = await supabase
+    .from('shopping_lists')
+    .update({ hidden_at: new Date().toISOString(), hidden_by: actorId })
+    .in('id', lists.map((l) => l.id))
+    .eq('status', 'done')
+    .select(ARCHIVE_COLS)
+  if (error) {
+    if (noHideColumns(error)) throw new Error('Deleting past lists needs the one-time database step (migration 16) first.')
+    throw new Error(plain(error, 'Could not delete. Try again.'))
+  }
+  await logActivity(`Past shopping lists deleted — ${lists.length}: ${listNames(lists)}`, actorId, {
+    type: 'shopping_list_hide',
+    list_ids: lists.map((l) => l.id),
+  })
+  return data ?? []
+}
+
+/** Bring deleted lists back into Past lists. */
+export async function restoreLists(lists, actorId) {
+  if (!lists.length) return []
+  const { data, error } = await supabase
+    .from('shopping_lists')
+    .update({ hidden_at: null, hidden_by: null })
+    .in('id', lists.map((l) => l.id))
+    .select(ARCHIVE_COLS)
+  if (error) throw new Error(plain(error, 'Could not restore. Try again.'))
+  await logActivity(`Past shopping lists restored — ${lists.length}: ${listNames(lists)}`, actorId, {
+    type: 'shopping_list_restore',
+    list_ids: lists.map((l) => l.id),
+  })
+  return data ?? []
 }
 
 // ---------------------------------------------------------------------------

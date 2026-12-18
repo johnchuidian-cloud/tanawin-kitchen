@@ -196,6 +196,60 @@ export async function setBought(item, bought, actorId) {
   return data
 }
 
+// ---- several at once (Select mode, Clear the whole list) ----------------------
+
+const nameList = (items) =>
+  items.slice(0, 8).map((i) => i.name).join(', ') + (items.length > 8 ? `, and ${items.length - 8} more` : '')
+
+export async function removeShoppingItems(items, actorId) {
+  if (!items.length) return
+  const { error } = await supabase.from('shopping_list_items').delete().in('id', items.map((i) => i.id))
+  if (error) throw new Error(plain(error, 'Could not remove them. Try again.'))
+  await logActivity(`Shopping list — removed ${items.length}: ${nameList(items)}`, actorId, {
+    type: 'shopping_remove',
+    list_id: items[0].list_id,
+    count: items.length,
+  })
+}
+
+// Undo for a removal of several: the same lines back, as they were.
+export async function restoreShoppingItems(items, actorId) {
+  if (!items.length) return []
+  const rows = items.map((item) => {
+    const row = {}
+    for (const k of ITEM_COLS.split(', ')) if (item[k] != null) row[k] = item[k]
+    row.carried_over = !!item.carried_over
+    return row
+  })
+  const { data, error } = await supabase.from('shopping_list_items').insert(rows).select(ITEM_COLS)
+  if (error) {
+    if (error.code === '23505') throw new Error('Some of those are already back on the list. Refresh to see it.')
+    throw new Error(plain(error, 'Could not put them back. Add them again.'))
+  }
+  await logActivity(`Shopping list — put back ${items.length}: ${nameList(items)}`, actorId, {
+    type: 'shopping_add',
+    list_id: items[0].list_id,
+    count: items.length,
+  })
+  return data ?? []
+}
+
+export async function setBoughtMany(items, bought, actorId) {
+  if (!items.length) return []
+  const { data, error } = await supabase
+    .from('shopping_list_items')
+    .update(bought ? { bought_at: new Date().toISOString(), bought_by: actorId } : { bought_at: null, bought_by: null })
+    .in('id', items.map((i) => i.id))
+    .select(ITEM_COLS)
+  if (error) throw new Error(plain(error, 'Could not save the ticks. Try again.'))
+  await logActivity(`Shopping list — ${bought ? 'bought' : 'unticked'} ${items.length}: ${nameList(items)}`, actorId, {
+    type: 'shopping_tick',
+    list_id: items[0].list_id,
+    count: items.length,
+  })
+  return data ?? []
+}
+
 /**
  * "Done shopping": close the list as a record, then start the next one with
  * whatever wasn't bought. Returns how many were carried over.

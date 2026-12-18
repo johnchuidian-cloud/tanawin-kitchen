@@ -741,3 +741,30 @@ input:not([type=checkbox]):not([type=radio]):not(.pin-input),select,textarea{fon
   padding:7px 14px;font:inherit;font-weight:800;cursor:pointer;
 }
 .undo-bar .ub-undo:disabled{opacity:.6}
+
+/* ---- shopping: Select mode + Clear the whole list ---- */
+.select-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:4px 4px 8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-soft);font-weight:600;
+}
+.shop-check.pick{accent-color:var(--terra)}
+.shop-row.picked{background:var(--cream-2)}
+.clear-list{border-color:var(--line);color:#A1301C;margin-bottom:12px}
+.sheet .sheet-remove-solid{background:#A1301C;width:100%;padding:14px;font-size:15px;margin-top:0}
+.select-bar{
+  position:fixed;z-index:40;left:50%;transform:translateX(-50%);
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  width:calc(100% - 24px);max-width:456px;
+  background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;
+  box-shadow:0 6px 20px rgba(61,35,23,.25);
+}
+.select-bar .sb-count{font-size:13px;font-weight:700;margin-bottom:8px}
+.select-bar .sb-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.select-bar .sb-btn{
+  background:#fff;color:var(--green);border:none;border-radius:9px;padding:9px 8px;
+  font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+}
+.select-bar .sb-btn.danger{color:#A1301C}
+.select-bar .sb-btn.plain{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.select-bar .sb-btn:disabled{opacity:.45}
+.select-spacer{height:110px}

@@ -10,6 +10,9 @@ import {
   updateShoppingItem,
   removeShoppingItem,
   restoreShoppingItem,
+  removeShoppingItems,
+  restoreShoppingItems,
+  setBoughtMany,
   setBought,
   finishList,
   suggestedItems,
@@ -254,6 +257,9 @@ export default function Shopping() {
   const [sheet, setSheet] = useState(null) // { id, edit } — the line whose menu is open
   const [undo, setUndo] = useState(null) // { text, fn } — the last tick or removal
   const undoTimer = useRef(null)
+  const [selecting, setSelecting] = useState(false) // Select mode: tap items to pick several
+  const [selected, setSelected] = useState(() => new Set())
+  const [confirmRemove, setConfirmRemove] = useState(null) // { items, all } waiting for a yes
   const [finishing, setFinishing] = useState(false)
   const inputRef = useRef(null)
 
@@ -425,27 +431,94 @@ export default function Shopping() {
   const sheetItem = sheet ? items.find((i) => i.id === sheet.id) ?? null : null
   const closeSheet = useCallback(() => setSheet(null), [])
 
+  // ---- Select mode and Clear the whole list ----
+  const picked = items.filter((i) => selected.has(i.id))
+  const startSelecting = () => {
+    setSheet(null)
+    setFinishing(false)
+    setUndo(null)
+    setSelected(new Set())
+    setSelecting(true)
+  }
+  const stopSelecting = () => {
+    setSelecting(false)
+    setSelected(new Set())
+  }
+  const togglePick = (id) =>
+    setSelected((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const allPicked = items.length > 0 && picked.length === items.length
+
+  // Ticks only the picked lines that aren't bought yet — or, when every
+  // picked line is already bought, unticks them. Undo reverses exactly those.
+  const tickPicked = async () => {
+    const toTick = picked.filter((i) => !i.bought_at)
+    const bought = toTick.length > 0
+    const targets = bought ? toTick : picked
+    const rows = await run(() => setBoughtMany(targets, bought, currentUser.id))
+    if (!rows) return
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    setState((st) => ({ ...st, items: st.items.map((i) => byId.get(i.id) ?? i) }))
+    stopSelecting()
+    showUndo(`${rows.length} ${rows.length === 1 ? 'item' : 'items'} ${bought ? 'marked bought' : 'back on the to-buy list'}`, async () => {
+      const back = await run(() => setBoughtMany(rows, !bought, currentUser.id))
+      if (!back) return
+      const m = new Map(back.map((r) => [r.id, r]))
+      setState((st) => ({ ...st, items: st.items.map((i) => m.get(i.id) ?? i) }))
+    })
+  }
+
+  const removeMany = async (list) => {
+    const ok = await run(() => removeShoppingItems(list, currentUser.id).then(() => true))
+    setConfirmRemove(null)
+    if (!ok) return
+    const gone = new Set(list.map((i) => i.id))
+    setState((st) => ({ ...st, items: st.items.filter((i) => !gone.has(i.id)) }))
+    stopSelecting()
+    showUndo(`${list.length} ${list.length === 1 ? 'item' : 'items'} removed`, async () => {
+      const back = await run(() => restoreShoppingItems(list, currentUser.id))
+      if (!back) return
+      const ids = new Set(back.map((r) => r.id))
+      setState((st) => ({ ...st, items: [...st.items.filter((i) => !ids.has(i.id)), ...back] }))
+    })
+  }
+
   const renderItem = (item) => {
     const ing = item.ingredient_id ? ingById.get(item.ingredient_id) : null
     const amount = amountText(item)
     const by = nameOf(item.added_by)
     return (
       <div key={item.id}>
-        <div className={`shop-row ${item.bought_at ? 'done' : ''}`}>
-          <input
-            type="checkbox"
-            className="shop-check"
-            checked={!!item.bought_at}
-            disabled={!canEdit || busy}
-            onChange={() => toggle(item)}
-            aria-label={`${item.name} bought`}
-          />
+        <div className={`shop-row ${item.bought_at ? 'done' : ''} ${selecting && selected.has(item.id) ? 'picked' : ''}`}>
+          {selecting ? (
+            <input
+              type="checkbox"
+              className="shop-check pick"
+              checked={selected.has(item.id)}
+              disabled={busy}
+              onChange={() => togglePick(item.id)}
+              aria-label={`Select ${item.name}`}
+            />
+          ) : (
+            <input
+              type="checkbox"
+              className="shop-check"
+              checked={!!item.bought_at}
+              disabled={!canEdit || busy}
+              onChange={() => toggle(item)}
+              aria-label={`${item.name} bought`}
+            />
+          )}
           <button
             type="button"
             className="shop-info"
             disabled={!canEdit}
-            onClick={() => setSheet({ id: item.id, edit: false })}
-            aria-haspopup="dialog"
+            onClick={() => (selecting ? togglePick(item.id) : setSheet({ id: item.id, edit: false }))}
+            aria-haspopup={selecting ? undefined : 'dialog'}
           >
             <span className="n">
               {item.name}
@@ -476,6 +549,11 @@ export default function Shopping() {
           <button className="mini-btn" onClick={load} disabled={busy} aria-label="Refresh the list">
             ↻
           </button>
+          {canEdit && items.length && !selecting ? (
+            <button className="mini-btn" onClick={startSelecting} disabled={busy}>
+              ☑️ Select
+            </button>
+          ) : null}
           <button className="mini-btn" onClick={() => navigate('/shopping/archive')}>
             🗄️ Past lists
           </button>
@@ -552,6 +630,19 @@ export default function Shopping() {
 
           {items.length ? (
             <div className="card" style={{ marginTop: canEdit ? 0 : 14 }}>
+              {selecting ? (
+                <div className="select-head">
+                  <span>Tap items to select them</span>
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    disabled={busy}
+                    onClick={() => setSelected(allPicked ? new Set() : new Set(items.map((i) => i.id)))}
+                  >
+                    {allPicked ? 'Select none' : `Select all (${items.length})`}
+                  </button>
+                </div>
+              ) : null}
               {sorted.map((item, idx) => {
                 const g = groupOf(item)
                 const starts = idx === 0 || groupOf(sorted[idx - 1]) !== g
@@ -570,7 +661,7 @@ export default function Shopping() {
             </div>
           ) : null}
 
-          {canEdit && items.length ? (
+          {canEdit && items.length && !selecting ? (
             finishing ? (
               <div className="card">
                 <div className="export-title">Done shopping?</div>
@@ -608,6 +699,13 @@ export default function Shopping() {
                     Tick what you bought (or tap an item for more), then tap Done shopping.
                   </div>
                 ) : null}
+                <button
+                  className="btn ghost clear-list"
+                  disabled={busy}
+                  onClick={() => setConfirmRemove({ items, all: true })}
+                >
+                  🗑️ Clear the whole list
+                </button>
               </>
             )
           ) : null}
@@ -661,7 +759,66 @@ export default function Shopping() {
         />
       ) : null}
 
-      {undo ? (
+      {/* room under the list so the Select bar never hides the last items */}
+      {selecting ? <div className="select-spacer" aria-hidden="true" /> : null}
+
+      {selecting ? (
+        <div className="select-bar" role="toolbar" aria-label="Selected items">
+          <div className="sb-count">
+            {picked.length ? `${picked.length} selected` : 'Nothing selected yet'}
+          </div>
+          <div className="sb-actions">
+            <button type="button" className="sb-btn" disabled={busy || !picked.length} onClick={tickPicked}>
+              {picked.length && picked.every((i) => i.bought_at) ? '↩️ Not bought' : '✅ Bought'}
+            </button>
+            <button
+              type="button"
+              className="sb-btn danger"
+              disabled={busy || !picked.length}
+              onClick={() => setConfirmRemove({ items: picked, all: allPicked })}
+            >
+              🗑️ Remove
+            </button>
+            <button type="button" className="sb-btn plain" disabled={busy} onClick={stopSelecting}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {confirmRemove ? (
+        <div className="sheet-backdrop" onClick={() => !busy && setConfirmRemove(null)}>
+          <div className="sheet" role="alertdialog" aria-modal="true" aria-label="Remove items" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <span className="n">
+                {confirmRemove.all
+                  ? `Clear the whole list — all ${confirmRemove.items.length} ${confirmRemove.items.length === 1 ? 'item' : 'items'}?`
+                  : `Remove ${confirmRemove.items.length} ${confirmRemove.items.length === 1 ? 'item' : 'items'}?`}
+              </span>
+            </div>
+            <div className="note" style={{ marginTop: 0, marginBottom: 12 }}>
+              {confirmRemove.items.slice(0, 6).map((i) => i.name).join(', ')}
+              {confirmRemove.items.length > 6 ? `, and ${confirmRemove.items.length - 6} more` : ''}.{' '}
+              {confirmRemove.all ? 'The list starts again empty. ' : ''}You can undo this for a few seconds afterwards.
+              Past lists aren’t touched.
+            </div>
+            <div className="sheet-actions">
+              <button className="btn sheet-remove-solid" disabled={busy} onClick={() => removeMany(confirmRemove.items)}>
+                {busy
+                  ? 'Removing…'
+                  : confirmRemove.all
+                    ? `🗑️ Clear all ${confirmRemove.items.length}`
+                    : `🗑️ Remove ${confirmRemove.items.length}`}
+              </button>
+              <button className="btn ghost sheet-cancel" disabled={busy} onClick={() => setConfirmRemove(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {undo && !selecting ? (
         <div className="undo-bar" role="status">
           <span className="ub-text">{undo.text}</span>
           <button type="button" className="ub-undo" disabled={busy} onClick={doUndo}>

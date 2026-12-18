@@ -39,12 +39,10 @@ function stockHint(ing) {
  * Module level on purpose, like every form part in this app: declared inside
  * the screen they'd be rebuilt on each render and lose the caret mid-word.
  *
- * Tapping a line opens this sheet: Mark as bought / Not bought yet, Edit,
- * Remove, Cancel. A mis-tap costs nothing — Cancel, a tap outside or the
- * Back key closes it untouched.
+ * The ✏️ button on a line (and adding a new item) opens this edit sheet.
+ * Cancel, a tap outside or the Back key closes it with nothing changed.
  */
-function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, startInEdit, busy, onToggle, onSave, onRemove, onClose }) {
-  const [mode, setMode] = useState(startInEdit ? 'edit' : 'menu')
+function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, focusAmount, busy, onSave, onClose }) {
   const [quantity, setQuantity] = useState(item.quantity == null ? '' : String(item.quantity))
   const [unit, setUnit] = useState(item.unit ?? '')
   const [note, setNote] = useState(item.note ?? '')
@@ -80,23 +78,7 @@ function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, star
           {item.bought_at ? <span className="sheet-state">✓ bought</span> : null}
         </div>
 
-        {mode === 'menu' ? (
-          <div className="sheet-actions">
-            <button className="btn green" disabled={busy} onClick={onToggle}>
-              {item.bought_at ? '↩️ Not bought yet' : '✅ Mark as bought'}
-            </button>
-            <button className="btn ghost" disabled={busy} onClick={() => setMode('edit')}>
-              ✏️ Edit
-            </button>
-            <button className="btn ghost sheet-remove" disabled={busy} onClick={onRemove}>
-              🗑️ Remove
-            </button>
-            <button className="btn ghost sheet-cancel" disabled={busy} onClick={onClose}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <form
+        <form
             onSubmit={(e) => {
               e.preventDefault()
               onSave({ quantity, unit, note, name: item.ingredient_id ? undefined : name, ingredient: swapTo })
@@ -194,7 +176,7 @@ function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, star
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                   placeholder={min > 0 ? `reorder level is ${fmtQty(min)}` : 'e.g. 2'}
-                  autoFocus={startInEdit}
+                  autoFocus={focusAmount}
                   aria-label={`Amount of ${item.name} to buy`}
                 />
                 {item.ingredient_id ? (
@@ -226,15 +208,11 @@ function ItemSheet({ item, ingredient, ingredients, suggestions, onListIds, star
               <button className="btn green" type="submit" disabled={busy || searching}>
                 {busy ? 'Saving…' : 'Save'}
               </button>
-              <button className="btn ghost" type="button" disabled={busy} onClick={() => setMode('menu')}>
-                Back
+              <button className="btn ghost" type="button" disabled={busy} onClick={onClose}>
+                Cancel
               </button>
             </div>
-            <button className="btn ghost sheet-cancel" type="button" disabled={busy} onClick={onClose}>
-              Cancel
-            </button>
           </form>
-        )}
       </div>
     </div>
   )
@@ -491,6 +469,8 @@ export default function Shopping() {
     const ing = item.ingredient_id ? ingById.get(item.ingredient_id) : null
     const amount = amountText(item)
     const by = nameOf(item.added_by)
+    // A button only in Select mode; otherwise plain text (the buttons do the work).
+    const InfoTag = selecting ? 'button' : 'div'
     return (
       <div key={item.id}>
         <div className={`shop-row ${item.bought_at ? 'done' : ''} ${selecting && selected.has(item.id) ? 'picked' : ''}`}>
@@ -504,21 +484,18 @@ export default function Shopping() {
               aria-label={`Select ${item.name}`}
             />
           ) : (
-            <input
-              type="checkbox"
-              className="shop-check"
-              checked={!!item.bought_at}
-              disabled={!canEdit || busy}
-              onChange={() => toggle(item)}
-              aria-label={`${item.name} bought`}
-            />
+            // Shows the state only — the ✓ button on the right changes it.
+            <span
+              className={`shop-status ${item.bought_at ? 'on' : ''}`}
+              role="img"
+              aria-label={item.bought_at ? 'Bought' : 'Not bought yet'}
+            >
+              {item.bought_at ? '✓' : ''}
+            </span>
           )}
-          <button
-            type="button"
-            className="shop-info"
-            disabled={!canEdit}
-            onClick={() => (selecting ? togglePick(item.id) : setSheet({ id: item.id, edit: false }))}
-            aria-haspopup={selecting ? undefined : 'dialog'}
+          <InfoTag
+            className={`shop-info ${selecting ? '' : 'static'}`}
+            {...(selecting ? { type: 'button', onClick: () => togglePick(item.id) } : {})}
           >
             <span className="n">
               {item.name}
@@ -535,7 +512,42 @@ export default function Shopping() {
                 .filter(Boolean)
                 .join(' · ')}
             </span>
-          </button>
+          </InfoTag>
+          {canEdit && !selecting ? (
+            <div className="shop-btns">
+              <button
+                type="button"
+                className={`icon-btn buy ${item.bought_at ? 'on' : ''}`}
+                disabled={busy}
+                onClick={() => toggle(item)}
+                aria-pressed={!!item.bought_at}
+                aria-label={item.bought_at ? `${item.name}: bought — tap to mark not bought` : `Mark ${item.name} bought`}
+                title={item.bought_at ? 'Bought — tap to undo' : 'Mark as bought'}
+              >
+                ✓
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                disabled={busy}
+                onClick={() => setSheet({ id: item.id, edit: false })}
+                aria-label={`Edit ${item.name}`}
+                title="Edit"
+              >
+                ✏️
+              </button>
+              <button
+                type="button"
+                className="icon-btn del"
+                disabled={busy}
+                onClick={() => remove(item)}
+                aria-label={`Remove ${item.name}`}
+                title="Remove"
+              >
+                🗑️
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     )
@@ -696,7 +708,7 @@ export default function Shopping() {
                 </button>
                 {bought.length === 0 ? (
                   <div className="note" style={{ marginTop: 0, marginBottom: 11 }}>
-                    Tick what you bought (or tap an item for more), then tap Done shopping.
+                    Tap ✓ on what you bought, then tap Done shopping.
                   </div>
                 ) : null}
                 <button
@@ -750,11 +762,9 @@ export default function Shopping() {
           ingredients={ingredients}
           suggestions={suggestions}
           onListIds={onListIds}
-          startInEdit={sheet.edit}
+          focusAmount={sheet.edit}
           busy={busy}
-          onToggle={() => toggle(sheetItem)}
           onSave={(fields) => save(sheetItem, fields)}
-          onRemove={() => remove(sheetItem)}
           onClose={closeSheet}
         />
       ) : null}

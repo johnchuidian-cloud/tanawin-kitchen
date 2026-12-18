@@ -784,3 +784,26 @@ input:not([type=checkbox]):not([type=radio]):not(.pin-input),select,textarea{fon
   display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;
   font-size:13px;font-weight:600;color:#A1301C;
 }
+
+/* ---- shopping: buttons on every line ---- */
+.shop-status{
+  width:24px;height:24px;flex:none;border:2px solid var(--line);border-radius:6px;background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;
+}
+.shop-status.on{background:var(--green);border-color:var(--green)}
+.shop-btns{display:flex;gap:6px;flex:none}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+  font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;padding:0;
+}
+.icon-btn:active{background:var(--cream-2)}
+.icon-btn:disabled{opacity:.5}
+.icon-btn.buy{border-color:var(--green);color:var(--green);font-size:20px;font-weight:900}
+.icon-btn.buy.on{background:var(--green);color:#fff}
+.icon-btn.del{border-color:#E7C4BB}
+/* On a narrow screen (or Extra large text) the buttons drop under the name
+   instead of squeezing it into a one-word column. */
+.shop-row:has(.shop-btns){flex-wrap:wrap}
+.shop-row:has(.shop-btns) .shop-info{flex:1 1 120px}
+.shop-row .shop-btns{margin-left:auto}
